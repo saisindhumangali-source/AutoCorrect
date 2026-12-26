@@ -1,0 +1,16 @@
+apple,500
+apply,300
+application,200
+banana,400
+orange,100
+grape,150
+grapes,500
+computer,600
+computers,250
+program,450
+programming,350
+java,800
+javascript,300
+python,700
+developer,400
+development,350
