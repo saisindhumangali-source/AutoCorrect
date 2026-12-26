@@ -1,0 +1,17 @@
+.git
+.gitignore
+out/
+build/
+bin/
+*.class
+*.log
+*.tmp
+node_modules/
+dist/
+README.md
+docs/
+AutoCorrectTest.java
+ApiServerTest.java
+Benchmark.java
+BenchmarkChartGenerator.java
+Main.java
