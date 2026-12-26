@@ -1,0 +1,6 @@
+dictionary_size,queries_per_rep,repetitions,naive_avg_latency_ms,optimized_avg_latency_ms,latency_reduction_pct,speedup_factor,naive_total_dp_calcs,optimized_total_dp_calcs,dp_reduction_pct,eliminated_candidates,elimination_pct,naive_peak_dp_bytes,optimized_peak_dp_bytes,naive_cumulative_dp_mb,optimized_cumulative_dp_mb,naive_peak_heap_mb,optimized_peak_heap_mb,precision_at_5_naive,precision_at_5_optimized,no_match_false_positives
+1000,100,5,2.0304,0.2368,88.34,8.57,500000,172320,65.54,327680,65.54,3920,224,798.42,13.23,80.45,19.00,100.00,100.00,0
+10000,100,5,25.3546,3.0791,87.86,8.23,5000000,1475075,70.50,3524925,70.50,4060,232,9312.63,142.19,4.22,38.99,100.00,100.00,0
+50000,100,5,143.5963,20.2606,85.89,7.09,25000000,7822590,68.71,17177410,68.71,3920,224,48265.46,813.39,111.70,160.99,100.00,100.00,0
+100000,100,5,308.6772,44.1656,85.69,6.99,50000000,14001995,72.00,35998005,72.00,4200,240,100669.86,1484.44,95.74,0.00,98.82,98.82,0
+500000,100,5,2062.3025,238.5295,88.43,8.65,250000000,74212100,70.32,175787900,70.32,4060,232,519371.03,8083.43,0.00,0.00,96.47,96.47,0
