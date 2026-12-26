@@ -1,16 +1,299 @@
-apple,500
-apply,300
-application,200
-banana,400
-orange,100
-grape,150
-grapes,500
-computer,600
-computers,250
-program,450
-programming,350
-java,800
-javascript,300
-python,700
-developer,400
-development,350
+# Online Form Validator Approved Vocabulary
+# Format: entry,frequency,category
+# Categories: city, state, institution
+
+# --- Major Indian Cities ---
+Bengaluru,980,city
+Mumbai,970,city
+New Delhi,960,city
+Delhi,950,city
+Hyderabad,945,city
+Chennai,930,city
+Kolkata,915,city
+Pune,900,city
+Ahmedabad,860,city
+Jaipur,840,city
+Surat,810,city
+Lucknow,795,city
+Kanpur,760,city
+Nagpur,755,city
+Indore,780,city
+Thane,720,city
+Bhopal,730,city
+Visakhapatnam,765,city
+Patna,710,city
+Vadodara,705,city
+Ghaziabad,690,city
+Ludhiana,680,city
+Agra,740,city
+Nashik,670,city
+Faridabad,650,city
+Meerut,630,city
+Rajkot,640,city
+Varanasi,725,city
+Srinagar,660,city
+Aurangabad,610,city
+Amritsar,695,city
+Navi Mumbai,735,city
+Prayagraj,645,city
+Ranchi,655,city
+Howrah,600,city
+Coimbatore,770,city
+Jabalpur,590,city
+Gwalior,605,city
+Vijayawada,715,city
+Jodhpur,635,city
+Madurai,685,city
+Raipur,625,city
+Kota,675,city
+Chandigarh,820,city
+Guwahati,665,city
+Solapur,520,city
+Hubballi,540,city
+Mysuru,700,city
+Tiruchirappalli,615,city
+Bareilly,510,city
+Aligarh,550,city
+Moradabad,500,city
+Gurugram,815,city
+Noida,825,city
+Kochi,790,city
+Thiruvananthapuram,745,city
+Bhubaneswar,720,city
+Dehradun,680,city
+Mangaluru,640,city
+Warangal,600,city
+Guntur,585,city
+Tirupati,650,city
+Udaipur,670,city
+Shimla,630,city
+Panaji,590,city
+Puducherry,605,city
+Shillong,530,city
+Gangtok,515,city
+Imphal,505,city
+Aizawl,490,city
+Kohima,485,city
+Itanagar,480,city
+Agartala,500,city
+Siliguri,560,city
+Durgapur,525,city
+Jamshedpur,620,city
+Dhanbad,545,city
+Cuttack,575,city
+Rourkela,510,city
+Salem,580,city
+Erode,530,city
+Vellore,645,city
+Thanjavur,520,city
+Belagavi,515,city
+Shivamogga,495,city
+Udupi,540,city
+Thrissur,565,city
+Kozhikode,610,city
+Kollam,520,city
+Kottayam,510,city
+Kolhapur,535,city
+Jalgaon,480,city
+Akola,470,city
+Gandhinagar,625,city
+Bhavnagar,495,city
+Jamnagar,505,city
+Anand,490,city
+Ujjain,555,city
+Bilaspur,485,city
+Bhilai,510,city
+Haridwar,570,city
+Rishikesh,560,city
+Nainital,540,city
+Roorkee,615,city
+Ajmer,535,city
+Bikaner,515,city
+Gorakhpur,525,city
+Jhansi,505,city
+Mathura,530,city
+Darbhanga,470,city
+Gaya,490,city
+Muzaffarpur,480,city
+Nellore,515,city
+Kurnool,495,city
+Rajahmundry,505,city
+Kakinada,490,city
+Nizamabad,465,city
+Karimnagar,475,city
+Secunderabad,655,city
+Faridkot,430,city
+Jalandhar,575,city
+Patiala,555,city
+Bathinda,485,city
+
+# --- Major Global Cities ---
+New York,960,city
+London,955,city
+Tokyo,940,city
+Singapore,920,city
+San Francisco,895,city
+Los Angeles,885,city
+Chicago,850,city
+Boston,840,city
+Seattle,845,city
+Austin,815,city
+Toronto,875,city
+Vancouver,820,city
+Sydney,865,city
+Melbourne,835,city
+Dubai,910,city
+Abu Dhabi,805,city
+Paris,925,city
+Berlin,870,city
+Munich,795,city
+Amsterdam,830,city
+Zurich,785,city
+Dublin,790,city
+Seoul,860,city
+Hong Kong,855,city
+Bangkok,825,city
+Kuala Lumpur,780,city
+Doha,765,city
+Riyadh,750,city
+
+# --- Indian States & Union Territories ---
+Andhra Pradesh,840,state
+Arunachal Pradesh,620,state
+Assam,720,state
+Bihar,780,state
+Chhattisgarh,700,state
+Goa,790,state
+Gujarat,860,state
+Haryana,770,state
+Himachal Pradesh,730,state
+Jharkhand,710,state
+Karnataka,910,state
+Kerala,880,state
+Madhya Pradesh,810,state
+Maharashtra,940,state
+Manipur,590,state
+Meghalaya,600,state
+Mizoram,570,state
+Nagaland,580,state
+Odisha,750,state
+Punjab,800,state
+Rajasthan,830,state
+Sikkim,610,state
+Tamil Nadu,900,state
+Telangana,870,state
+Tripura,585,state
+Uttar Pradesh,920,state
+Uttarakhand,740,state
+West Bengal,850,state
+Jammu and Kashmir,715,state
+Ladakh,630,state
+
+# --- Colleges, Universities & Institutions ---
+IIT Bombay,960,institution
+IIT Delhi,955,institution
+IIT Madras,950,institution
+IIT Kanpur,930,institution
+IIT Kharagpur,925,institution
+IIT Roorkee,910,institution
+IIT Guwahati,890,institution
+IIT Hyderabad,895,institution
+IIT Indore,850,institution
+IIT Gandhinagar,835,institution
+IIT Bhubaneswar,820,institution
+IIT Patna,810,institution
+IIT Jodhpur,800,institution
+IIT Ropar,795,institution
+IIT Mandi,790,institution
+IIT Varanasi,840,institution
+IIT Dhanbad,815,institution
+IIT Tirupati,760,institution
+IIT Palakkad,750,institution
+IIT Dharwad,745,institution
+IISc Bengaluru,940,institution
+IIIT Hyderabad,915,institution
+IIIT Bengaluru,860,institution
+IIIT Delhi,855,institution
+IIIT Allahabad,830,institution
+NIT Trichy,905,institution
+NIT Surathkal,895,institution
+NIT Warangal,890,institution
+NIT Calicut,860,institution
+NIT Rourkela,855,institution
+NIT Allahabad,835,institution
+NIT Jaipur,825,institution
+NIT Nagpur,820,institution
+NIT Kurukshetra,810,institution
+NIT Durgapur,800,institution
+NIT Silchar,775,institution
+NIT Srinagar,750,institution
+NIT Hamirpur,760,institution
+NIT Jalandhar,770,institution
+NIT Bhopal,795,institution
+NIT Surat,805,institution
+BITS Pilani,935,institution
+BITS Goa,870,institution
+BITS Hyderabad,880,institution
+VIT Vellore,890,institution
+VIT Chennai,820,institution
+SRM University,845,institution
+Manipal Institute of Technology,850,institution
+Amrita University,815,institution
+Delhi University,920,institution
+Jawaharlal Nehru University,870,institution
+Banaras Hindu University,865,institution
+Anna University,855,institution
+Jadavpur University,845,institution
+University of Hyderabad,835,institution
+Osmania University,825,institution
+JNTU Hyderabad,840,institution
+Savitribai Phule Pune University,830,institution
+University of Mumbai,860,institution
+University of Calcutta,825,institution
+University of Madras,815,institution
+Aligarh Muslim University,830,institution
+Jamia Millia Islamia,820,institution
+Chandigarh University,785,institution
+Lovely Professional University,780,institution
+Thapar Institute,810,institution
+PSG College of Technology,795,institution
+RV College of Engineering,825,institution
+BMS College of Engineering,790,institution
+PES University,815,institution
+SSN College of Engineering,785,institution
+CBIT Hyderabad,795,institution
+VNR VJIET Hyderabad,760,institution
+COEP Pune,820,institution
+VJTI Mumbai,810,institution
+NSUT Delhi,815,institution
+DTU Delhi,835,institution
+IIM Ahmedabad,935,institution
+IIM Bangalore,930,institution
+IIM Calcutta,915,institution
+IIM Lucknow,880,institution
+IIM Indore,860,institution
+IIM Kozhikode,855,institution
+AIIMS Delhi,940,institution
+CMC Vellore,875,institution
+ISI Kolkata,850,institution
+TIFR Mumbai,840,institution
+NALSAR Hyderabad,815,institution
+NLSIU Bengaluru,830,institution
+MIT,950,institution
+Stanford University,945,institution
+Harvard University,940,institution
+University of Oxford,925,institution
+University of Cambridge,920,institution
+California Institute of Technology,890,institution
+Carnegie Mellon University,910,institution
+UC Berkeley,915,institution
+Georgia Institute of Technology,885,institution
+Princeton University,895,institution
+Columbia University,890,institution
+Cornell University,880,institution
+University of Toronto,885,institution
+National University of Singapore,895,institution
+ETH Zurich,885,institution
+Imperial College London,875,institution
+University of Melbourne,860,institution
+University of Sydney,850,institution

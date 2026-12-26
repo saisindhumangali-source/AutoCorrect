@@ -1,79 +1,166 @@
-import java.util.List;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 
+/**
+ * Form-validator spelling correction engine supporting both:
+ *  - Naive mode:     Full dictionary scan with 2D DP.
+ *  - Optimized mode: Length-based candidate pruning (|m - n| <= T) with rolling-row DP.
+ *
+ * Returns ranked suggestions and a "Did you mean?" recommendation without silently
+ * auto-correcting the user's input.
+ */
 public class SearchEngine {
 
-    public static void search(String query) {
+    public static final int DEFAULT_MAX_DISTANCE = 2;
+    public static final int DEFAULT_LIMIT = 5;
 
-        // Step 1: Load dictionary
-        List<WordEntry> words;
+    private static final Comparator<Suggestion> SUGGESTION_ORDER = Comparator
+            .comparingInt((Suggestion s) -> s.editDistance)
+            .thenComparingInt((Suggestion s) -> -s.frequency)
+            .thenComparing(s -> s.word.toLowerCase(Locale.ROOT));
 
-        try {
-            words = DictionaryReader.loadWords();
-        } catch (Exception e) {
-            System.out.println("Unable to load dictionary.");
-            return;
+    private final List<WordEntry> dictionary;
+
+    public SearchEngine(List<WordEntry> dictionary) {
+        if (dictionary == null) {
+            throw new IllegalArgumentException("Dictionary must not be null.");
+        }
+        this.dictionary = Collections.unmodifiableList(new ArrayList<>(dictionary));
+    }
+
+    public static SearchEngine fromFile(String path) throws IOException {
+        return new SearchEngine(DictionaryReader.loadWords(path));
+    }
+
+    public static SearchEngine fromFile(Path path) throws IOException {
+        return new SearchEngine(DictionaryReader.loadWords(path));
+    }
+
+    public int getDictionarySize() {
+        return dictionary.size();
+    }
+
+    public List<WordEntry> getDictionary() {
+        return dictionary;
+    }
+
+    public SearchResult search(String query) {
+        return searchOptimized(query, DEFAULT_MAX_DISTANCE, DEFAULT_LIMIT);
+    }
+
+    public SearchResult search(String query, int maxDistance, int limit, boolean useOptimized) {
+        return useOptimized
+                ? searchOptimized(query, maxDistance, limit)
+                : searchNaive(query, maxDistance, limit);
+    }
+
+    public SearchResult searchNaive(String query, int maxDistance, int limit) {
+        return executeSearch(query, maxDistance, limit, false);
+    }
+
+    public SearchResult searchOptimized(String query, int maxDistance, int limit) {
+        return executeSearch(query, maxDistance, limit, true);
+    }
+
+    private SearchResult executeSearch(
+            String rawQuery,
+            int maxDistance,
+            int limit,
+            boolean useOptimized) {
+
+        if (maxDistance < 0) {
+            throw new IllegalArgumentException("maxDistance must be >= 0: " + maxDistance);
+        }
+        if (limit < 0) {
+            throw new IllegalArgumentException("limit must be >= 0: " + limit);
         }
 
-        int threshold = 2;
+        String mode = useOptimized ? "optimized" : "naive";
+        String query = (rawQuery == null) ? "" : rawQuery.trim();
+        String normalizedQuery = query.toLowerCase(Locale.ROOT);
 
-        // Step 2: Store filtered words and their distances
-        List<WordEntry> candidates = new ArrayList<>();
-        List<Integer> distances = new ArrayList<>();
+        if (normalizedQuery.isEmpty() || limit == 0) {
+            return new SearchResult(
+                    query,
+                    mode,
+                    maxDistance,
+                    dictionary.size(),
+                    false,
+                    null,
+                    Collections.emptyList(),
+                    0,
+                    0,
+                    0.0,
+                    0L);
+        }
 
-        // Step 3: Candidate filtering and edit distance
-        for (WordEntry entry : words) {
+        int queryLength = normalizedQuery.length();
+        List<Suggestion> candidates = new ArrayList<>();
+        long dpCalculations = 0;
+        long eliminatedCandidates = 0;
+        long peakDpMemoryBytes = 0;
 
-            if (Math.abs(query.length() - entry.word.length()) > threshold) {
+        long startNanos = System.nanoTime();
+
+        for (WordEntry entry : dictionary) {
+            int wordLength = entry.normalized.length();
+
+            if (useOptimized && Math.abs(queryLength - wordLength) > maxDistance) {
+                eliminatedCandidates++;
                 continue;
             }
 
-            int distance = EditDistance.calculate(query, entry.word);
+            int distance;
+            long callMemoryBytes;
 
-            if (distance <= threshold) {
-                candidates.add(entry);
-                distances.add(distance);
+            if (useOptimized) {
+                distance = OptimizedEditDistance.calculate(normalizedQuery, entry.normalized);
+                int minLength = Math.min(queryLength, wordLength);
+                callMemoryBytes = 2L * (minLength + 1) * Integer.BYTES;
+            } else {
+                distance = EditDistance.calculate(normalizedQuery, entry.normalized);
+                callMemoryBytes = (long) (queryLength + 1) * (wordLength + 1) * Integer.BYTES;
+            }
+
+            dpCalculations++;
+            if (callMemoryBytes > peakDpMemoryBytes) {
+                peakDpMemoryBytes = callMemoryBytes;
+            }
+
+            if (distance <= maxDistance) {
+                candidates.add(new Suggestion(entry.word, entry.category, distance, entry.frequency));
             }
         }
 
-        // Step 4: Sort by distance and frequency
-        for (int i = 0; i < candidates.size(); i++) {
+        candidates.sort(SUGGESTION_ORDER);
 
-            for (int j = 0; j < candidates.size() - i - 1; j++) {
+        int resultCount = Math.min(limit, candidates.size());
+        List<Suggestion> topSuggestions = new ArrayList<>(candidates.subList(0, resultCount));
 
-                if (distances.get(j) > distances.get(j + 1) ||
-                    (distances.get(j).equals(distances.get(j + 1)) &&
-                     candidates.get(j).frequency < candidates.get(j + 1).frequency)) {
+        long endNanos = System.nanoTime();
+        double latencyMs = (endNanos - startNanos) / 1_000_000.0;
 
-                    int tempDistance = distances.get(j);
-                    distances.set(j, distances.get(j + 1));
-                    distances.set(j + 1, tempDistance);
+        boolean exactMatch = !topSuggestions.isEmpty() && topSuggestions.get(0).editDistance == 0;
+        String didYouMean = (!exactMatch && !topSuggestions.isEmpty())
+                ? topSuggestions.get(0).word
+                : null;
 
-                    WordEntry tempWord = candidates.get(j);
-                    candidates.set(j, candidates.get(j + 1));
-                    candidates.set(j + 1, tempWord);
-                }
-            }
-        }
-
-        // Step 5: Display suggestions
-        System.out.println("Search query: " + query);
-        System.out.println("\nRanked Suggestions:");
-
-        if (candidates.isEmpty()) {
-            System.out.println("No suitable suggestions found.");
-            return;
-        }
-
-        int limit = Math.min(5, candidates.size());
-
-        for (int i = 0; i < limit; i++) {
-
-            System.out.println(
-                (i + 1) + ". " + candidates.get(i).word
-                + " - Distance: " + distances.get(i)
-                + " - Frequency: " + candidates.get(i).frequency
-            );
-        }
+        return new SearchResult(
+                query,
+                mode,
+                maxDistance,
+                dictionary.size(),
+                exactMatch,
+                didYouMean,
+                topSuggestions,
+                dpCalculations,
+                eliminatedCandidates,
+                latencyMs,
+                peakDpMemoryBytes);
     }
 }
