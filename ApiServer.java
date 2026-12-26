@@ -7,6 +7,8 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -62,6 +64,8 @@ public class ApiServer {
         System.out.println("  GET /api/stats");
         System.out.println("  GET /api/search?q=bengalor&maxDistance=2&mode=optimized&limit=5");
         System.out.println("  GET /api/compare?q=bengalor&maxDistance=2&limit=5");
+        System.out.println("  GET /api/benchmark");
+        System.out.println("  UI:  http://localhost:" + boundPort + "/");
     }
 
     public static HttpServer createServer(SearchEngine engine, int port) throws IOException {
@@ -95,9 +99,27 @@ public class ApiServer {
             handleCompare(exchange, engine);
         });
 
+        server.createContext("/api/benchmark", exchange -> {
+            if (!handlePreflightAndMethod(exchange)) return;
+            serveFile(exchange, Path.of("benchmark_results", "results.json"), "application/json; charset=UTF-8");
+        });
+
+        server.createContext("/benchmark_results/", exchange -> {
+            if (!handlePreflightAndMethod(exchange)) return;
+            String reqPath = exchange.getRequestURI().getPath();
+            String relative = reqPath.substring("/benchmark_results/".length());
+            serveStaticFromDir(exchange, Path.of("benchmark_results"), relative);
+        });
+
         server.createContext("/", exchange -> {
             if (!handlePreflightAndMethod(exchange)) return;
-            sendJson(exchange, 404, JsonUtil.error("Endpoint not found. Try /api/health, /api/stats, /api/search, or /api/compare."));
+            String reqPath = exchange.getRequestURI().getPath();
+            if (reqPath.startsWith("/api/")) {
+                sendJson(exchange, 404, JsonUtil.error("Endpoint not found. Try /api/health, /api/stats, /api/search, /api/compare, or /api/benchmark."));
+                return;
+            }
+            String relative = reqPath.equals("/") ? "index.html" : reqPath.substring(1);
+            serveStaticFromDir(exchange, Path.of("web"), relative);
         });
 
         return server;
@@ -177,6 +199,45 @@ public class ApiServer {
         try (OutputStream os = exchange.getResponseBody()) {
             os.write(bytes);
         }
+    }
+
+    private static void serveStaticFromDir(HttpExchange exchange, Path baseDir, String relativePath) throws IOException {
+        if (relativePath == null || relativePath.isEmpty() || relativePath.contains("..")) {
+            sendJson(exchange, 403, JsonUtil.error("Forbidden path."));
+            return;
+        }
+        Path normalizedBase = baseDir.toAbsolutePath().normalize();
+        Path resolved = normalizedBase.resolve(relativePath).normalize();
+        if (!resolved.startsWith(normalizedBase)) {
+            sendJson(exchange, 403, JsonUtil.error("Forbidden path."));
+            return;
+        }
+        serveFile(exchange, resolved, contentTypeFor(resolved.toString()));
+    }
+
+    private static void serveFile(HttpExchange exchange, Path file, String contentType) throws IOException {
+        if (!Files.exists(file) || !Files.isRegularFile(file)) {
+            sendJson(exchange, 404, JsonUtil.error("File not found."));
+            return;
+        }
+        byte[] bytes = Files.readAllBytes(file);
+        exchange.getResponseHeaders().set("Content-Type", contentType);
+        exchange.sendResponseHeaders(200, bytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(bytes);
+        }
+    }
+
+    private static String contentTypeFor(String filename) {
+        String lower = filename.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".html")) return "text/html; charset=UTF-8";
+        if (lower.endsWith(".css")) return "text/css; charset=UTF-8";
+        if (lower.endsWith(".js")) return "application/javascript; charset=UTF-8";
+        if (lower.endsWith(".json")) return "application/json; charset=UTF-8";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".csv")) return "text/csv; charset=UTF-8";
+        return "application/octet-stream";
     }
 
     private static Map<String, String> parseQueryParams(String rawQuery) {

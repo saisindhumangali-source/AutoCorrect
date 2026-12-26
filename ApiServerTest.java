@@ -6,7 +6,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 /**
- * End-to-end integration tests for Milestone 2 REST API endpoints.
+ * End-to-end integration tests for REST API endpoints and static UI serving.
  * Starts ApiServer on an ephemeral local port, probes endpoints via HttpClient, and shuts down cleanly.
  */
 public class ApiServerTest {
@@ -23,7 +23,7 @@ public class ApiServerTest {
         String baseUrl = "http://localhost:" + port;
         HttpClient client = HttpClient.newHttpClient();
 
-        System.out.println("Running AutoCorrect Milestone 2 API Tests on " + baseUrl + "...\n");
+        System.out.println("Running AutoCorrect API & UI Tests on " + baseUrl + "...\n");
 
         try {
             // 1. /api/health
@@ -94,6 +94,34 @@ public class ApiServerTest {
                     "*",
                     health.headers().firstValue("Access-Control-Allow-Origin").orElse(""),
                     "CORS header allows *");
+
+            // 10. Static UI, assets & /api/benchmark
+            HttpResponse<String> index = get(client, baseUrl + "/");
+            assertEquals(200, index.statusCode(), "UI root returns 200");
+            assertContains(index.headers().firstValue("Content-Type").orElse(""), "text/html", "UI root is text/html");
+            assertContains(index.body(), "FormSpell", "UI root contains FormSpell");
+
+            HttpResponse<String> css = get(client, baseUrl + "/styles.css");
+            assertEquals(200, css.statusCode(), "styles.css returns 200");
+
+            HttpResponse<String> js = get(client, baseUrl + "/app.js");
+            assertEquals(200, js.statusCode(), "app.js returns 200");
+
+            HttpResponse<String> bench = get(client, baseUrl + "/api/benchmark");
+            assertEquals(200, bench.statusCode(), "api/benchmark returns 200");
+            assertContains(bench.body(), "\"dictionarySize\": 500000", "benchmark contains 500000 row");
+
+            HttpRequest pngReq = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/benchmark_results/latency_vs_size.png"))
+                    .GET()
+                    .build();
+            HttpResponse<byte[]> pngResp = client.send(pngReq, HttpResponse.BodyHandlers.ofByteArray());
+            assertEquals(200, pngResp.statusCode(), "benchmark PNG chart returns 200");
+            assertContains(pngResp.headers().firstValue("Content-Type").orElse(""), "image/png", "chart is image/png");
+
+            // 11. Path traversal explicitly rejected with 403
+            HttpResponse<String> traversal = get(client, baseUrl + "/benchmark_results/..%2Fdictionary.txt");
+            assertEquals(403, traversal.statusCode(), "encoded traversal returns 403 Forbidden");
         } finally {
             server.stop(0);
         }

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormSpell — Online Form Validator (AutoCorrect)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <div class="eyebrow">Levenshtein Edit-Distance DP • Online Form Validator</div>
+        <h1>FormSpell</h1>
+        <p class="subtitle">
+          Validate misspelled cities, states, and institutions with ranked <em>"Did you mean?"</em> suggestions — without silently auto-correcting input.
+        </p>
+      </div>
+      <div class="dict-badge" id="dictBadge">Loading vocabulary...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="validator">
+        Validator &amp; Live Compare
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="benchmark">
+        Benchmark Results (1K–500K)
+      </button>
+    </nav>
+
+    <!-- Tab 1: Validator -->
+    <section id="tab-validator" class="tab-panel active">
+      <div class="card search-card">
+        <form id="searchForm" autocomplete="off">
+          <label for="queryInput" class="field-label">City, State, or Institution</label>
+          <div class="input-row">
+            <input
+              id="queryInput"
+              type="text"
+              placeholder="e.g., bengalor, hyderbad, iit bomby, standford university"
+              autofocus
+            />
+            <button type="submit" class="btn btn-primary">Validate</button>
+            <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+          </div>
+
+          <div class="controls-row">
+            <label class="control">
+              <span>Max Distance (T)</span>
+              <select id="maxDistanceSelect">
+                <option value="1">1 (strict)</option>
+                <option value="2" selected>2 (recommended)</option>
+                <option value="3">3 (broad)</option>
+              </select>
+            </label>
+
+            <label class="control">
+              <span>Engine Mode</span>
+              <select id="modeSelect">
+                <option value="compare" selected>Compare (Naive vs Optimized)</option>
+                <option value="optimized">Optimized (Filter + Rolling Rows)</option>
+                <option value="naive">Naive (Full 2D DP)</option>
+              </select>
+            </label>
+
+            <label class="control">
+              <span>Max Suggestions</span>
+              <select id="limitSelect">
+                <option value="3">Top 3</option>
+                <option value="5" selected>Top 5</option>
+                <option value="10">Top 10</option>
+              </select>
+            </label>
+          </div>
+        </form>
+
+        <div class="examples-row">
+          <span class="examples-label">Try example typos:</span>
+          <div id="exampleChips" class="chips"></div>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="errorBanner" class="banner banner-error hidden" role="alert"></div>
+
+      <!-- Results Area -->
+      <div id="resultsSection" class="hidden">
+        <!-- Status / Did you mean -->
+        <div id="statusBanner" class="banner hidden"></div>
+
+        <!-- Ranked Suggestions Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Ranked Suggestions</h2>
+            <span id="queryMeta" class="muted"></span>
+          </div>
+          <div id="suggestionsContainer"></div>
+        </div>
+
+        <!-- Live Algorithm Metrics -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Algorithm Performance</h2>
+            <span class="muted">Measured live on this query</span>
+          </div>
+          <div id="metricsContainer"></div>
+        </div>
+      </div>
+
+      <!-- Empty initial helper -->
+      <div id="introCard" class="card intro-card">
+        <h2>How it works</h2>
+        <div class="steps-grid">
+          <div>
+            <span class="step-num">1</span>
+            <strong>Length Filter (Pruning)</strong>
+            <p>For threshold <code>T</code>, any dictionary entry with <code>|len(query) - len(word)| &gt; T</code> is impossible and skipped before DP runs.</p>
+          </div>
+          <div>
+            <span class="step-num">2</span>
+            <strong>Rolling-Row DP</strong>
+            <p>Computes Levenshtein distance using two 1D rows along the shorter string, cutting auxiliary memory from <code>O(M·L)</code> to <code>O(min(M, L))</code>.</p>
+          </div>
+          <div>
+            <span class="step-num">3</span>
+            <strong>Rank, Never Overwrite</strong>
+            <p>Sorts valid matches by edit distance ascending, then word frequency descending, and prompts <em>"Did you mean?"</em>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Benchmark -->
+    <section id="tab-benchmark" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Measured Scaling Benchmark (1,000 → 500,000 words)</h2>
+          <span class="muted" id="benchmarkConfig">100 queries × 5 repetitions (85 typos + 15 no-match), T = 2</span>
+        </div>
+        <div class="table-wrap">
+          <table id="benchmarkTable">
+            <thead>
+              <tr>
+                <th>Dict Size</th>
+                <th>Naive Latency</th>
+                <th>Opt Latency</th>
+                <th>Reduction</th>
+                <th>Speedup</th>
+                <th>DP Calcs (Naive → Opt)</th>
+                <th>Eliminated</th>
+                <th>Peak Single DP</th>
+                <th>Precision@5</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkBody">
+              <tr><td colspan="9" class="muted">Loading benchmark data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <h3>Average Query Latency vs. Dictionary Size</h3>
+          <img src="/benchmark_results/latency_vs_size.png" alt="Average Query Latency vs Dictionary Size" loading="lazy" />
+        </div>
+        <div class="card chart-card">
+          <h3>Total DP Calculations vs. Dictionary Size</h3>
+          <img src="/benchmark_results/dp_calcs_vs_size.png" alt="Total DP Calculations vs Dictionary Size" loading="lazy" />
+        </div>
+        <div class="card chart-card">
+          <h3>Cumulative DP Memory Allocated vs. Dictionary Size</h3>
+          <img src="/benchmark_results/dp_memory_vs_size.png" alt="Cumulative DP Memory Allocated vs Dictionary Size" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Faithful model of Levenshtein edit-distance spell correction (length filtering + rolling-row DP).
+      Production search engines combine this mechanism with language models, phonetic signals, and query context.
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
