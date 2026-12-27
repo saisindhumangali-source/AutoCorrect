@@ -6,7 +6,7 @@ A zero-dependency **Java (JDK 24)** spelling-correction engine and web applicati
 
 ## Team
 
-- **Sindhu** (`@saisindhumangali-source`)
+- **Sai Sindhu**
 - **Vasanth Jadhav**
 - **Goutham Akhil**
 
