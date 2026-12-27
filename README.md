@@ -4,6 +4,14 @@ A zero-dependency **Java (JDK 24)** spelling-correction engine and web applicati
 
 ---
 
+## Team
+
+- **Sindhu** (`@saisindhumangali-source`)
+- **Vasanth Jadhav**
+- **Goutham Akhil**
+
+---
+
 ## Problem Statement & Real-World Story
 
 **Use case: Online Form Validator** (cities, states, colleges, and institutions).
