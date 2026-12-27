@@ -197,6 +197,6 @@ This repo includes a multi-stage [Dockerfile](Dockerfile) and [render.yaml](rend
    - Substitution (`word1[i-1] → word2[j-1]`): `dp[i-1][j-1] + 1`
    Take the minimum of all three. When characters match, copy `dp[i-1][j-1]` with cost `0`.
 3. **Why is length filtering (`|M - L| > T`) always safe?**
-   Every insert/delete shifts length by `±1` and every substitution by `0`. Thus any sequence of edits transforming length `M` into length `L` must contain at least `|M - L|` edits. If `|M - L| > T`, the minimum edit distance is guaranteed to exceed `T` (zero false negatives).
+   Every insert/delete shifts length by `±1` and every substitution by `0`, Thus any sequence of edits transforming length `M` into length `L` must contain at least `|M - L|` edits. If `|M - L| > T`, the minimum edit distance is guaranteed to exceed `T` (zero false negatives).
 4. **Why swap strings in `OptimizedEditDistance`?**
    Allocating rows along the shorter string ensures auxiliary space is strictly `O(min(M, L))` even when comparing a 3-letter query like `"MIT"` against a 30-letter institution name.
